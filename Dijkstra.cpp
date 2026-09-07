@@ -51,10 +51,61 @@ public:
         // Your implementation goes here
         
         // 1. Create a priority queue for vertices being processed
+        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+
         // 2. Create arrays for distances and for tracking the path
+        vector<int> min_time(V, numeric_limits<int>::max()); // 起點到特定點的距離初始為無限大
+        vector<int> parent(V, -1);
+
         // 3. Initialize all distances as INFINITE and src distance as 0
+        min_time[src] = 0;
+        pq.push(make_pair(0, src));
+
         // 4. Process vertices in order of their distance from src
+        while(pq.size() != 0){
+            pair<int,int> current_city = pq.top();
+            pq.pop();
+            int city = current_city.second;
+            int weight = current_city.first;
+
+            // 過期節點檢查
+            if (weight > min_time[city]) continue;
+
+            for(int i = 0; i < adj[city].size(); i++){
+                int next_city = adj[city][i].first;
+                int next_weight = weight + adj[city][i].second;
+
+                if(next_weight < min_time[next_city]){
+                    min_time[next_city] = next_weight;
+                    parent[next_city] = city;
+                    pq.push(make_pair(next_weight, next_city));
+                }
+            }
+        }
+
+        // 邊界條件保護：如果終點無法到達
+        if (min_time[dest] == numeric_limits<int>::max()) {
+            cout << "No path exists from city " << src << " to city " << dest << endl;
+            return;
+        }
+
+        std::cout << "Shortest travel time: " << min_time[dest] << " hours" << endl;
+
         // 5. Reconstruct and print the shortest path from src to dest
+        stack<int> path;
+        int current_node = dest;
+
+        while(parent[current_node] != -1){
+            path.push(current_node);
+            current_node = parent[current_node];
+        }
+
+        std::cout << "Path: " << src;
+        while(!path.empty()){
+            cout << " -> " << path.top();
+            path.pop();
+        }
+        std::cout << endl;
     }
 };
 
