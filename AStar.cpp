@@ -60,11 +60,66 @@ public:
         // Your implementation goes here
         
         // 1. Create a priority queue for vertices being processed
+        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+
         // 2. Create arrays for g_score (actual distance from start)
         //    and f_score (g_score + heuristic)
+        vector<int> g_score(V, numeric_limits<int>::max());
+        vector<int> f_score(V, numeric_limits<int>::max());
+        vector<int> parent(V, -1);
+
         // 3. Initialize all g_scores as INFINITE and src g_score as 0
+        g_score[src] = 0;
+        f_score[src] = heuristic[src];
+        pq.push(make_pair(f_score[src], src));
+
         // 4. Process vertices in order of their f_score (not just distance)
+        while(!pq.empty()){
+            pair<int, int> current_city = pq.top();
+            pq.pop();
+            int current_f = current_city.first;
+            int city = current_city.second;
+
+            // 過期節點過濾
+            if (current_f > f_score[city]) continue;
+            // A* 提前終止優化：拿到終點即可結束搜尋
+            if (city == dest) break;
+
+            for(int i=0; i < adj[city].size(); i++){
+                int next_city = adj[city][i].first;
+                int road_weight = adj[city][i].second;
+
+                int g = g_score[city] + road_weight;
+                if(g < g_score[next_city]){
+                    g_score[next_city] = g;
+                    parent[next_city] = city;
+                    
+                    f_score[next_city] = g + heuristic[next_city];
+                    pq.push(make_pair(f_score[next_city], next_city));
+                } 
+            }
+        }
+
+        if (g_score[dest] == numeric_limits<int>::max()) {
+            cout << "No path exists from city " << src << " to city " << dest << endl;
+            return;
+        }
+        std::cout << "Shortest travel time: " << g_score[dest] << " hours" << endl;
+
         // 5. Reconstruct and print the shortest path from src to dest
+        stack<int> path;
+        int curr = dest;
+        while(parent[curr] != -1){
+            path.push(curr);
+            curr = parent[curr];
+        }
+
+        std::cout << "Path: " << src;
+        while(!path.empty()){
+            std::cout << " -> " << path.top();
+            path.pop();
+        }
+        std::cout << endl;
     }
 };
 
